@@ -1,5 +1,5 @@
 """
-Seed the SQLite database with realistic external events.
+Seed the database with realistic external events.
 Run once: python seed.py
 """
 
@@ -70,21 +70,18 @@ EVENTS = [
 ]
 
 
-def seed():
-    Base.metadata.create_all(bind=engine)
-    db = SessionLocal()
+def seed(db):
     existing = db.query(ExternalEvent).count()
     if existing > 0:
         print(f"Database already seeded with {existing} events. Skipping.")
-        db.close()
         return
 
     for ev in EVENTS:
         db.add(ExternalEvent(**ev))
-    db.commit()
     print(f"Seeded {len(EVENTS)} events successfully.")
-    db.close()
 
 
 if __name__ == "__main__":
-    seed()
+    Base.metadata.create_all(bind=engine)
+    with SessionLocal.begin() as db:
+        seed(db)

@@ -3,7 +3,9 @@
    Connects the SPA frontend to the FastAPI backend at :8000
    ========================================================= */
 
-const API = 'http://localhost:8000';
+const isLocalFrontend = location.protocol === 'file:' ||
+  ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+const API = isLocalFrontend ? 'http://localhost:8000' : '';
 
 // ---- NAVIGATION ----
 const PAGES = ['home','dashboard','analyze','results','radar','calendar','history','campus','campus-results'];
@@ -1111,7 +1113,7 @@ document.addEventListener('DOMContentLoaded', () => {
       setTimeout(() => { overlay.classList.add('hidden'); renderResults(data); navigate('results'); showToast(`✅ Analysis complete — ${data.risk_level} risk`); }, 400);
     } catch(e) {
       clearInterval(msgInterval); overlay.classList.add('hidden');
-      showToast('Analysis failed: ' + e.message + '. Is the backend running on port 8000?', 'error');
+      showToast('Analysis failed: ' + e.message, 'error');
     }
   };
 

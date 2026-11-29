@@ -35,6 +35,17 @@ Opening an event's **Risk analysis** shows its schedule risk score, overlap deta
 
 The **Sync Saturnalia events** button imports the public schedule from [Saturnalia](https://www.saturnalia.in/events) onto the Thapar Institute board. Event times are converted to India local time. If the source has no valid end time, only events with the exact same start time are flagged. The location selector is populated from imported venues and registered campus events.
 
+## Vercel deployment
+
+Deploy from the repository root. The Vercel configuration serves the frontend and
+FastAPI backend from the same domain. Set `DATABASE_URL` (or `POSTGRES_URL`) in
+the Vercel project to a persistent PostgreSQL connection string, then run
+`npx vercel --prod` from the repository root while signed in.
+
+The backend creates its tables and seeds external events at startup. It keeps
+using SQLite by default for local development. To refresh live public holidays
+on Vercel, send a POST request to `/api/ingest`.
+
 ## Tech Stack
 
 * Frontend: HTML/CSS/JavaScript

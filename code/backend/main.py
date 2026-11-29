@@ -29,32 +29,43 @@ from saturnalia import sync_saturnalia_events
 # ── Lifespan: runs once at startup ───────────────────────────────────────────
 def _ensure_campus_event_type_column(database_engine=engine):
     with database_engine.begin() as connection:
-        columns = {
-            column["name"]
-            for column in inspect(connection).get_columns(CampusEvent.__tablename__)
-        }
-        if "event_type" not in columns:
-            connection.exec_driver_sql(
-                "ALTER TABLE campus_events ADD COLUMN event_type VARCHAR(32)"
-            )
+        _migrate_campus_events(connection)
+
+
+def _migrate_campus_events(connection):
+    columns = {
+        column["name"]
+        for column in inspect(connection).get_columns(CampusEvent.__tablename__)
+    }
+    if "event_type" not in columns:
+        connection.exec_driver_sql(
+            "ALTER TABLE campus_events ADD COLUMN event_type VARCHAR(32)"
+        )
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # 1. Create all tables
-    Base.metadata.create_all(bind=engine)
-    _ensure_campus_event_type_column()
-    # 2. Seed static events (idempotent — skips if already seeded)
-    seed()
-    # 3. Fetch live public holidays from Nager.Date API
-    db = next(get_db())
+    with engine.begin() as connection:
+        if connection.dialect.name == "postgresql":
+            # Serialize schema creation and seeding across function instances.
+            connection.exec_driver_sql("SELECT pg_advisory_xact_lock(187630293)")
+        Base.metadata.create_all(bind=connection)
+        _migrate_campus_events(connection)
+        with Session(bind=connection) as db:
+            seed(db)
+            db.flush()
+
+    if os.environ.get("VERCEL") == "1":
+        yield
+        return
+
+    # Fetch live public holidays from Nager.Date API on local startup.
     try:
-        result = ingest(db)
+        with Session(bind=engine) as db:
+            result = ingest(db)
         print(f"[startup] Live holidays ingested: {result}")
     except Exception as e:
         print(f"[startup] Ingestion failed (continuing with seed data): {e}")
-    finally:
-        db.close()
     yield   # app runs here
 
 
