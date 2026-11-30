@@ -1,5 +1,7 @@
 # Event Collision Detector
 
+[Open the live Event Collision Detector](https://event-collision-detector.vercel.app/) to analyze a launch date or switch to Campus mode to check for scheduling conflicts.
+
 Event Collision Detector is a predictive scheduling platform designed to help teams identify crowded launch periods and choose better dates for product launches, campaigns, and major announcements.
 
 ## Overview
