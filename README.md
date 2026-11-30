@@ -1,79 +1,51 @@
-# Event Collision Detector
+# Event Collision Detector (EvCol)
 
-[Open the live Event Collision Detector](https://event-collision-detector.vercel.app/) to analyze a launch date or switch to Campus mode to check for scheduling conflicts.
+EvCol helps product teams choose lower-risk launch dates and helps college teams avoid scheduling conflicts. It explains which events contribute to a risk score and suggests alternatives when available.
 
-Event Collision Detector is a predictive scheduling platform designed to help teams identify crowded launch periods and choose better dates for product launches, campaigns, and major announcements.
+[Open the live Event Collision Detector](https://event-collision-detector.vercel.app/) · [View the source code](https://github.com/vaani507/EvCol/tree/main/code)
 
-## Overview
+## Launch date analysis
 
-Users can enter a proposed launch date and receive a collision/risk score based on relevant external events such as competitor launches, industry conferences, and major public events.
+1. Enter a launch name, proposed date, industry, and audience tags.
+2. The backend compares the proposed launch with events in a **14-day window on either side** of the date. The event catalogue combines seeded industry events with public holidays from Nager.Date for India, the United Kingdom, and the United States.
+3. The scoring engine multiplies four factors for each event: date proximity, industry similarity, audience-tag overlap, and event magnitude. It adds the weighted contributions and caps the result at 100. The report shows the score, risk level, and the events that contributed most.
+4. The engine scores weekdays within **30 days on either side** of the proposed date and returns up to three of the lowest-scoring alternatives. The backend saves the launch submission and report for later retrieval.
 
-The system:
-
-* Collects relevant external events
-* Builds a unified event timeline
-* Detects conflicts around a proposed launch date
-* Calculates a collision risk score
-* Recommends lower-risk launch windows
-
-The platform is designed to help teams make data-driven scheduling decisions and reduce competition for audience attention and media coverage.
-
-## Key Features
-
-* Cross-industry event radar
-* Real-time collision scoring
-* Launch date risk analysis
-* Optimal launch recommendations
-* Event timeline and search
-* Competitor and industry event tracking
-* Predictive scheduling
-* Campus event registration and schedule-overlap checks
+| Score | Risk level |
+| --- | --- |
+| Below 30 | Low |
+| 30 to below 65 | Medium |
+| 65 to 100 | High |
 
 ## Campus mode
 
-Use the Campus mode toggle to register college team events with a college, team, event type, date, start/end time, and location. Event types are Cultural, Business, and Technical. Event boards are separated by college name. Events overlap when their time ranges intersect on the same date for the same college, even if they are at different locations; adjacent time ranges do not overlap. Campus events are only added when a team registers them—none are seeded.
+Switch to **Campus mode** and register a team event with its college, team, event name, category, date, start and end times, and location. Each college has a separate event board.
 
-Opening an event's **Risk analysis** shows its schedule risk score, overlap details, and safer same-day time slots when available. The campus score applies event-type multipliers (Cultural 1.0x, Business 1.15x, Technical 1.3x) to overlap count and duration; it does not use the normal launch model's audience or industry factors. Registered team events can be moved to a suggested slot; their date and duration are preserved. Imported Saturnalia events remain read-only.
+- **Conflict detection.** Events on the same college board conflict when their time ranges intersect, even across venues. Back-to-back events do not conflict.
+- **Risk analysis.** The score uses the number of conflicts and the largest overlap as a share of the event's duration. Category weights are 1.0× for Cultural, 1.15× for Business, and 1.3× for Technical events.
+- **Rescheduling.** The app checks same-day start times at 30-minute intervals and can suggest up to three lower-risk slots. Applying a suggestion to a registered event preserves its date and duration.
+- **Saturnalia sync.** The app imports the public Saturnalia schedule into the Thapar Institute board and converts event times to India Standard Time. Imported events are read-only. If an imported event has no valid end time, it triggers a conflict only when start times match.
 
-The **Sync Saturnalia events** button imports the public schedule from [Saturnalia](https://www.saturnalia.in/events) onto the Thapar Institute board. Event times are converted to India local time. If the source has no valid end time, only events with the exact same start time are flagged. The location selector is populated from imported venues and registered campus events.
+## Architecture and deployment
 
-## Vercel deployment
+| Layer | Implementation |
+| --- | --- |
+| Frontend | HTML, CSS, and JavaScript. The build copies the site and public assets to `dist`. |
+| API | Python and FastAPI, with Pydantic request validation. Launch analysis uses `POST /api/analyze`. Campus registration and rescheduling use `/api/campus/events` routes. |
+| Data | SQLAlchemy, with SQLite by default for local development and persistent PostgreSQL on Vercel. |
+| Event sources | Seeded industry events and Nager.Date holidays for launch analysis. Team registrations and Saturnalia imports for Campus mode. |
+| Hosting | GitHub Pages publishes this project documentation. Vercel serves the interactive frontend and FastAPI backend on the same domain. |
 
-Deploy from the repository root. The Vercel configuration serves the frontend and
-FastAPI backend from the same domain. Set `DATABASE_URL` (or `POSTGRES_URL`) in
-the Vercel project to a persistent PostgreSQL connection string, then run
-`npx vercel --prod` from the repository root while signed in.
+Both modes follow the same request flow. The browser sends the form data to FastAPI, the backend loads the relevant events from the database, and the scoring logic returns conflicts and alternatives for the browser to display.
 
-The backend creates its tables and seeds external events at startup. It keeps
-using SQLite by default for local development. To refresh live public holidays
-on Vercel, send a POST request to `/api/ingest`.
+For a Vercel deployment, set `DATABASE_URL` or `POSTGRES_URL` to a persistent PostgreSQL connection string in the Vercel project. From the repository root, run `npx vercel --prod`. The backend creates its tables and seeds external events at startup. Use `POST /api/ingest` to refresh public holidays.
 
-## Tech Stack
+## Project materials
 
-* Frontend: HTML/CSS/JavaScript
-* Backend: Python
-* Database: SQLite/SQLAlchemy
-* Caching: Redis
-* Authentication: JWT
-* Data Sources: External event APIs
-* Analytics: Python / Machine Learning
-* Testing: Unit, integration and frontend testing
-* CI/CD: Git-based continuous integration and deployment
-
-## Architecture
-
-The system follows a layered architecture:
-
-```text
-React Frontend
-      |
-   REST API
-      |
-Business Logic
-      |
-PostgreSQL + Redis
-      |
-Event / Market APIs
-```
-
-The system continuously collects external events, evaluates proposed launch dates against those events, and generates a collision score and recommended launch window.
+| Material | Link |
+| --- | --- |
+| Proposal | [Project proposal PDF](https://github.com/vaani507/EvCol/blob/main/project-proposal/EvCol.pdf) |
+| Prototype | [Prototype report](https://github.com/vaani507/EvCol/blob/main/project-report-prototype-stage/report.pdf) · [Prototype presentation](https://github.com/vaani507/EvCol/blob/main/project-report-prototype-stage/EvCol-Prototype_ppt.pdf) |
+| System design | [Activity, class, sequence, ER, data flow, and deployment diagrams](https://github.com/vaani507/EvCol/tree/main/docs/diagrams) |
+| Testing | [Completed test case document](https://github.com/vaani507/EvCol/blob/main/docs/TestCaseEvCol/EvCol_Test_Cases_filled.pdf) |
+| Project plan | [Gantt chart](https://github.com/vaani507/EvCol/blob/main/docs/GanttChartEvCol/EvCol_Gantt_Chart.pdf) |
