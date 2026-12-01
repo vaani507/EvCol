@@ -1,0 +1,629 @@
+\documentclass[12pt, a4paper, oneside]{report}
+\usepackage[margin=0.9in, top=0.9in, bottom=0.9in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{fancyhdr}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{titlesec}
+\usepackage{graphicx,tabularx}
+\graphicspath{{images/}{./}}
+\usepackage[table]{xcolor}
+\definecolor{evlight}{HTML}{EEF4F7}
+\setlength{\headheight}{15pt}
+\setlength{\emergencystretch}{2em}
+\newcommand{\reportimage}[3]{%
+  \IfFileExists{#1}{%
+    \includegraphics[width=#2,height=#3,keepaspectratio]{#1}%
+  }{%
+    \fbox{\parbox[c][2cm][c]{\dimexpr#2-2\fboxsep-2\fboxrule\relax}{\centering\footnotesize\ttfamily #1}}%
+  }%
+}
+\newcommand{\modelpage}[5][.69\textheight]{%
+  \section{#2}
+  #3\par
+  \begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth,height=#1,keepaspectratio]{#4}
+  \caption{#5}
+  \end{figure}
+}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc, shadows}
+
+% --- Tight Chapter & Section Spacing (Starts from Top of Page) ---
+\titleformat{\chapter}[display]
+  {\normalfont\LARGE\bfseries}{\chaptertitlename\ \thechapter}{3pt}{\LARGE}
+\titlespacing*{\chapter}{0pt}{-35pt}{12pt}
+\titlespacing*{\section}{0pt}{10pt}{4pt}
+\titlespacing*{\subsection}{0pt}{7pt}{3pt}
+
+% --- Header and Footer ---
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily UCS503 - Software Engineering Project}
+\fancyhead[R]{\small\sffamily EvCol Prototype Report}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% --- Hyperref Setup ---
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!70!black,
+    citecolor=teal!70!black,
+    urlcolor=blue!60!black
+}
+
+% =========================================================================
+% TIKZ STYLES (Zero-Overlap & High-Density)
+% =========================================================================
+\tikzset{
+    box_wide_blue/.style={
+        rectangle, rounded corners=4pt, draw=blue!70!black, line width=0.85pt,
+        top color=blue!6, bottom color=blue!15,
+        minimum width=8.5cm, minimum height=0.90cm,
+        align=center, font=\sffamily\footnotesize\bfseries, drop shadow={opacity=0.10}
+    },
+    box_wide_red/.style={
+        rectangle, rounded corners=4pt, draw=red!70!black, line width=0.85pt,
+        top color=red!6, bottom color=red!16,
+        minimum width=8.5cm, minimum height=0.90cm,
+        align=center, font=\sffamily\footnotesize\bfseries, drop shadow={opacity=0.10}
+    },
+    box_wide_green/.style={
+        rectangle, rounded corners=4pt, draw=green!60!black, line width=0.85pt,
+        top color=green!6, bottom color=green!16,
+        minimum width=8.5cm, minimum height=0.90cm,
+        align=center, font=\sffamily\footnotesize\bfseries, drop shadow={opacity=0.10}
+    },
+    box_mid_teal/.style={
+        rectangle, rounded corners=4pt, draw=teal!70!black, line width=0.85pt,
+        top color=teal!6, bottom color=teal!15,
+        minimum width=5.2cm, minimum height=0.95cm,
+        align=center, font=\sffamily\footnotesize\bfseries, drop shadow={opacity=0.10}
+    },
+    box_mid_amber/.style={
+        rectangle, rounded corners=4pt, draw=orange!75!black, line width=0.85pt,
+        top color=orange!8, bottom color=yellow!18,
+        minimum width=5.2cm, minimum height=0.95cm,
+        align=center, font=\sffamily\footnotesize\bfseries, drop shadow={opacity=0.10}
+    },
+    pipe_arrow/.style={
+        ->, >=Stealth, thick, draw=black!80, line width=0.95pt
+    },
+    lbl/.style={
+        font=\sffamily\scriptsize\bfseries, text=black!90, fill=white,
+        draw=gray!30, line width=0.4pt, inner sep=2pt, rounded corners=1.5pt
+    }
+}
+
+\begin{document}
+
+% =========================================================================
+% TITLE PAGE
+% =========================================================================
+\begin{titlepage}
+    \centering
+    \vspace*{0.5cm}
+    
+    {\Large\bfseries UCS503 -- Software Engineering Project}\\[0.3cm]
+    {\large Academic Year 2026--2027}\\[1.5cm]
+    
+    {\Huge\bfseries EvCol: Event Collision Detector}\\[0.4cm]
+    {\large\textit{Predictive Launch-Window Intelligence}}\\[2.0cm]
+    
+    {\large\textbf{Submitted by:}}\\[0.3cm]
+    \begin{tabular}{ll}
+        \textbf{1024160132} & Vaani Mehta \\
+        \textbf{1024160021} & Parmeet Singh \\
+        \textbf{1024160033} & Jaskaran Singh \\
+    \end{tabular}\\[0.5cm]
+    {\normalsize\textbf B.E. Third Year, Computer Science \& Engineering}\\[1.6cm]
+    
+    {\large\textbf{Submitted to:}}\\[0.2cm]
+    {\large\textbf{Dr. Jeelani Asif}}\\[0.1cm]
+    {\normalsize Department of Computer Science and Engineering}\\[1.2cm]
+    
+    \vfill
+    {\normalsize\textbf{Mid-Semester Evaluation Report}}\\[0.15cm]
+    {\normalsize\textbf{Computer Science and Engineering Department}}\\[0.1cm]
+    {\normalsize Thapar Institute of Engineering and Technology, Patiala}\\[0.4cm]
+\end{titlepage}
+% =========================================================================
+% ABSTRACT & TABLE OF CONTENTS
+% =========================================================================
+\pagenumbering{roman}
+
+
+
+\chapter*{Abstract}\addcontentsline{toc}{chapter}{Abstract}
+
+Launch teams often select dates using internal schedules with limited visibility into conferences, public events and competing announcements. EvCol helps a planner evaluate a proposed launch date by retrieving nearby external events, estimating competition for audience attention and identifying alternative weekdays. The dashboard presents an overall risk level alongside the events that contributed to it.\par
+
+The documented demo uses a browser-based dashboard, a FastAPI backend and SQLite persistence. The backend searches a catalogue within a \(\pm\)14-day window, uses a weighted heuristic to assess overlap and evaluates weekday candidates within \(\pm\)30 days. The local deployment diagram documents a seeded catalogue and enrichment through the Nager.Date public holiday API. The proposal describes an expanded architecture for indexed cross-industry event retrieval and calendar integration.\par
+
+This report covers the requirements, system models, assessment workflow, demo deployment, proposed verification cases and evaluation criteria. Implementation descriptions are based on the project diagrams. Test execution, benchmark measurements and pilot outcomes require separate evidence.\par
+
+\clearpage\tableofcontents\clearpage\pagenumbering{arabic}
+
+
+%===========================================================================
+% CHAPTER 1: INTRODUCTION
+%===========================================================================
+\chapter{Introduction}
+
+
+\section{Background and problem statement}
+
+Product and marketing teams balance internal readiness with external competition for attention. A product launch can coincide with an industry conference, a competitor announcement or a public holiday even when its internal schedule is clear. Manually researching several dates across different sources makes it difficult to compare alternatives consistently.\par
+
+\section{Objectives and scope}
+
+EvCol brings external events into a common catalogue, scores a proposed launch window, identifies the events driving risk and compares nearby dates. The intended users are launch planners, product managers and marketers. The proposal prioritizes technology and entertainment coverage for an initial cross-industry rollout.\par
+
+{\small\renewcommand{\arraystretch}{1.24}
+
+\noindent\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash\hsize=0.3340\hsize}X>{\raggedright\arraybackslash\hsize=0.8469\hsize}X>{\raggedright\arraybackslash\hsize=1.8191\hsize}X}
+\toprule
+\textbf{ID} & \textbf{Functional requirement} & \textbf{Expected behaviour} \\
+\midrule
+FR-01 & Capture launch details & Accept a launch name, proposed date, industry and audience tags. Surface invalid input. \\
+FR-02 & Retrieve external events & Load relevant catalogue records within the configured date window. \\
+FR-03 & Explain collision risk & Return a score, a Low/Medium/High label and ranked contributing events. \\
+FR-04 & Compare alternatives & Evaluate candidate weekdays and return up to three dates ranked by risk. \\
+FR-05 & Store assessments & Persist submitted events and collision reports for later retrieval. \\
+FR-06 & Extend coverage and scheduling & Add industry sources, administration and calendar synchronization as subsequent work. \\
+\bottomrule
+\end{tabularx}}\par
+
+\section{Quality requirements}
+
+The design prioritizes explainability, responsive retrieval and continuity when the holiday feed is unreachable. Chapter 5 records the proposal's measurable latency, agreement, freshness and recommendation targets.\par
+
+
+\section{Stakeholders and Success Criteria}
+\begin{itemize}
+ \item \textbf{Launch planner.} Enters the launch details, inspects the score and compares options before committing to a date.
+ \item \textbf{Product or marketing manager.} Uses the explanation to decide whether a schedule change is warranted, considering campaign commitments and team readiness.
+ \item \textbf{Catalogue maintainer.} Reviews sources, event categories and visible data gaps. Administration of these settings is part of the expanded design.
+\end{itemize}
+
+
+
+%===========================================================================
+% CHAPTER 2: BACKGROUND REVIEW AND DESIGN CRITERIA
+%===========================================================================
+\chapter{Background Review and Design Criteria}
+
+
+
+\section{Comparative Review of Scheduling Approaches}
+A launch planner can assemble evidence manually from internal calendars, conference programmes and public event listings. These approaches answer different questions. An internal calendar records staff availability and campaign milestones. A conference programme provides industry context for a particular event. A public event feed supplies records that can be processed consistently. A launch assessment combines date proximity with evidence about likely competition for the same audience.
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{.19\linewidth}XX}
+\toprule
+Approach & Decision it supports & Coverage boundary \\
+\midrule
+Internal calendar & Check team availability and internal deadlines. & External events appear only when someone enters them. \\
+Manual event research & Investigate sector-specific conflicts and context. & Repeating the research for several candidate dates takes time. \\
+Public event feed & Retrieve structured events for a date range. & Coverage and metadata depend on the source. \\
+EvCol assessment & Compare a proposed date with nearby weekdays and inspect contributing events. & Conclusions depend on catalogue coverage and heuristic calibration. \\
+\bottomrule
+\end{tabularx}
+\caption{Comparison of approaches available to launch planners}
+\end{table}
+
+\section{Engineering Design Criteria}
+\subsection{Explainability}
+The score needs an event-level explanation because two medium-risk dates may be difficult for very different reasons. One might coincide with a conference aimed at the same audience. Another might sit near several moderately relevant events. An event breakdown gives the planner evidence to review and gives the project team a way to investigate unexpected scores.
+
+\subsection{Consistency and Data Coverage}
+Dates compared within one assessment should be scored with the same rules and against a consistent catalogue snapshot. Missing tags and differences in source coverage can influence a comparison. The proposal calls for normalization and validation through manually labeled historical examples \cite{evcolproposal}. A later evaluation can report the catalogue snapshot date and assess results separately for industries with different coverage.
+
+\subsection{Responsiveness and Maintainability}
+Request-time scoring uses the local catalogue. A separately maintained ingestion path can absorb source-specific transformations and failures. Keeping validation, retrieval and scoring separate also makes it possible to test date boundaries and score caps with a fixed fixture without depending on a live holiday API.
+
+
+
+%===========================================================================
+% CHAPTER 3: SYSTEM ARCHITECTURE AND TECHNICAL METHODOLOGY
+%===========================================================================
+\chapter{System Architecture and Technical Methodology}
+
+
+\section{Components and responsibilities}
+
+{\small\renewcommand{\arraystretch}{1.24}
+
+\rowcolors{2}{evlight}{white}
+
+\noindent\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash\hsize=0.6262\hsize}X>{\raggedright\arraybackslash\hsize=1.1869\hsize}X>{\raggedright\arraybackslash\hsize=1.1869\hsize}X}
+\toprule
+\textbf{Component} & \textbf{Documented demo} & \textbf{Proposal and extension path} \\
+\midrule
+Dashboard & Vanilla HTML, CSS and JavaScript served as a single-page application. & React and Tailwind dashboard with calendar actions. \\
+Application service & FastAPI on Uvicorn validates requests, coordinates analysis and returns JSON. & FastAPI API layer with additional source and calendar operations. \\
+Analysis & Python scoring and candidate-date comparison using the event catalogue. & Configurable heuristics with additional media-friction and confidence fields in the conceptual model. \\
+Event ingestion & Seed records plus holiday enrichment through Nager.Date. & Structured event feeds, category mapping and an indexed cross-industry catalogue. \\
+Persistence & SQLite through SQLAlchemy for catalogue events, submissions and reports. & PostgreSQL user store (D1) and Elasticsearch event index (D2). \\
+\bottomrule
+\end{tabularx}}\par
+
+\section{Logical data model}
+
+\textbf{External events} supply dates, categories and other attributes used in scoring. \textbf{Submitted events} hold a planner's launch inputs. \textbf{Collision reports} represent the computed assessment and support later retrieval. The demo deployment names these stores \texttt{external\_events}, \texttt{submitted\_events} and \texttt{collision\_reports}.\par
+
+The conceptual class model expands this structure. A user can have sessions and submissions. An assessment uses a scoring configuration, links to individual event contributions and carries candidate dates. The finalized event entity tracks the selected date and an eventual calendar synchronization status.\par
+
+\section{Design rationale}
+
+Keeping catalogue ingestion separate from request-time analysis lets the dashboard reuse normalized data across multiple launch assessments. The local SQLite file simplifies demonstration setup. The proposed index supports dedicated date-range retrieval as event coverage grows.\par
+
+
+\section{End-to-End Architecture}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=7mm,>=Stealth]
+ \node[box_wide_blue] (ui) {Browser Dashboard};
+ \node[box_wide_blue,below=of ui] (api) {FastAPI Request Handler};
+ \node[box_wide_red,below=of api] (score) {Risk Scoring and Alternative-Date Ranking};
+ \node[box_wide_green,below=of score] (db) {SQLite Catalogue, Submissions and Reports};
+ \node[box_mid_teal,below=of db] (feed) {Seed Records and Nager.Date};
+ \draw[pipe_arrow] (ui) -- (api);
+ \draw[pipe_arrow] (api) -- (score);
+ \draw[pipe_arrow,<->] (score) -- (db);
+ \draw[pipe_arrow] (feed) -- (db);
+\end{tikzpicture}
+\caption{Demo architecture and principal data dependencies}
+\end{figure}
+The request handler connects the browser interaction with the assessment workflow. Ingestion supplies the catalogue independently of a planner's form submission. The persisted report gives later requests a stable result to retrieve by identifier.
+
+\section{Module 1: Catalogue Ingestion}
+The local deployment identifies seeded records and public holidays as demo catalogue inputs. The ingestion layer obtains holiday data by country and year. A cross-industry extension would map feeds into consistent event identifiers, date fields, event categories and audience tags before scoring. A repeated import should preserve a stable source identity so it can refresh an event without giving that event additional weight through duplicate records.
+
+The deployment diagram states that an unreachable holiday service is logged and the seeded catalogue remains available \cite{evcoldemo}. This supports a usable local demo under restricted connectivity. A lower risk score during a degraded feed should be interpreted with the reduced scope of the available records in mind.
+
+\section{Module 2: Submission and Retrieval}
+Launch input comprises a name, date, industry and audience tags. The documented activity flow validates input ahead of catalogue retrieval. A valid request triggers lookup around the proposed date. For a date $d$ and a window $W$, the intended boundary test includes catalogue dates from $d-W$ through $d+W$. The documented demo uses $W=14$ days and the proposal uses $W=7$ days for its expanded architecture.
+
+
+\section{Assessment workflow}
+
+\textbf{1. Validate the submission.} The dashboard sends launch details to \texttt{POST /api/analyze}. Validation errors return to the planner so the form can be corrected.\par
+
+\textbf{2. Retrieve nearby events.} The demo workflow searches the catalogue within \(\pm\)14 days of the proposed date. The proposal and conceptual sequence diagram describe a \(\pm\)7-day design window.\par
+
+\textbf{3. Compute and explain risk.} The workflow weights event proximity, industry relevance, audience overlap and event magnitude. It caps the overall score at 100, assigns a risk level and ranks contributing events. The design records do not specify the demo's numeric weights or classification cutoffs.\par
+
+\textbf{4. Evaluate candidate weekdays.} The demo evaluates weekdays within \(\pm\)30 days and returns up to three lowest-scoring alternatives. Each suggested date can be compared with the original score.\par
+
+\textbf{5. Save and return the assessment.} The backend stores the submission and report. The dashboard displays the score, risk level, ranked event contributions and alternatives.\par
+
+\section{Interpretation of the inputs}
+
+{\small\renewcommand{\arraystretch}{1.24}
+
+\rowcolors{2}{evlight}{white}
+
+\noindent\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash\hsize=0.5567\hsize}X>{\raggedright\arraybackslash\hsize=1.4433\hsize}X}
+\toprule
+\textbf{Factor} & \textbf{Role in the assessment} \\
+\midrule
+Temporal proximity & A nearby event has greater potential to compete for attention around launch day. \\
+Industry relevance & Same-industry or related events are more likely to compete for coverage. \\
+Audience overlap & Shared audience tags indicate a potential conflict for the planned launch audience. \\
+Event magnitude & A larger event can command more attention and add greater collision pressure. \\
+\bottomrule
+\end{tabularx}}\par
+
+\textbf{Illustrative scenario.} A planner evaluating a technology launch near a developer conference can inspect whether the conference's timing and audience contributed to the risk. A suggested weekday can still carry other conflicts. The planner uses the event breakdown and score difference to decide whether to move the launch.\par
+
+
+\section{Module 3: Risk Classification and Candidate Ranking}
+A rankable score supports comparisons among candidate weekdays even when several dates have the same risk label. A report can present the original date, its score and its highest contributors alongside a candidate's corresponding values. If a candidate and the original receive the same score, the date offers no improvement on the numeric measure. Candidate-quality evaluation therefore counts strict decreases separately from ties.
+
+\subsection{Illustrative Assessment}
+Consider a proposed Monday launch five days after a related conference and one day before a broad public event. Timing alone favours the public event as a potential conflict, while industry and audience overlap could make the conference more relevant. A planner can review both records, compare scores on nearby weekdays and judge the practical costs of moving. This scenario illustrates the inputs to the heuristic without assigning undocumented weights or cutoffs.
+
+
+
+%===========================================================================
+% CHAPTER 4: SOFTWARE ENGINEERING MODELS AND ARCHITECTURAL SPECIFICATIONS
+%===========================================================================
+\chapter{Software Engineering Models and Architectural Specifications}
+
+
+
+\section{Overview of Modeling Strategy}
+The models describe behavioural, structural, data and deployment views of EvCol. The use case, DFD and ER diagrams below were developed for this report from the project proposal and demo documentation. The supplied swimlane and deployment figures describe the local demo. The supplied class, sequence and collaboration figures capture the expanded design, including components planned for later integration.
+
+\section{UML Use Case Diagram}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small]
+ \draw[rounded corners] (-3.05,-3.65) rectangle (3.05,2.3);
+ \node at (0,1.95) {\textbf{EvCol Demo}};
+ \node[draw,ellipse,minimum width=4.6cm] (submit) at (0,1.15) {Submit launch details};
+ \node[draw,ellipse,minimum width=4.6cm] (inspect) at (0,-.05) {Inspect collision risk};
+ \node[draw,ellipse,minimum width=4.6cm] (compare) at (0,-1.25) {Compare candidate dates};
+ \node[draw,ellipse,minimum width=4.6cm] (read) at (0,-2.45) {Retrieve saved assessment};
+ \coordinate (head) at (-4.65,0.68);
+ \draw (head) circle (0.18);
+ \draw (-4.65,0.5)--(-4.65,-0.08) (-4.94,0.25)--(-4.36,0.25) (-4.65,-0.08)--(-4.9,-0.43) (-4.65,-0.08)--(-4.4,-0.43);
+ \node[below] at (-4.65,-.48) {Launch planner};
+ \foreach \item in {submit,inspect,compare,read}{\draw (-4.35,0.25)--(\item.west);}
+\end{tikzpicture}
+\caption{Planner use cases for launch-date assessment}
+\end{figure}
+The primary actor initiates a date assessment and reads the outcome. Inspection and comparison are distinct user goals. The planner can inspect which events explain the original risk, then decide whether a suggested date fits the campaign. Later report retrieval uses a stored assessment identifier. Google and Outlook synchronization belong to the expanded model.
+\section{Data Flow Diagrams (DFD Levels 0, 1, and 2)}
+\subsection{Level 0: Context Diagram}
+The context diagram shows the proposed system boundary, including launch requests, dashboard results, source administration, and calendar synchronization.
+\begin{figure}[H]
+\centering
+\reportimage{Lv0.png}{\linewidth}{.74\textheight}
+\caption{EvCol system boundary and external data exchanges}
+\end{figure}
+
+\subsection{Level 1: Principal Processes and Stores}
+The proposed design uses PostgreSQL for user and session data and Elasticsearch for the event index. The six processes cover ingestion, submission, retrieval, scoring, display, and calendar synchronization.
+\begin{figure}[H]
+\centering
+\reportimage{Lv1.png}{\linewidth}{.74\textheight}
+\caption{Level 1 processes and data stores}
+\end{figure}
+
+\subsection{Level 2: Process Decomposition}
+The expanded workflows detail ingestion (1.0), nearby-event retrieval (3.0), and risk scoring and recommendations (4.0). The retrieval diagram shows the proposed seven-day search window. The local demo uses the fourteen-day window described in Chapter~3.
+\begin{figure}[H]
+\centering
+\reportimage{Lv2-Ingest.png}{.27\linewidth}{.60\textheight}\hfill
+\reportimage{Lv2-Retrieval.png}{.44\linewidth}{.60\textheight}\hfill
+\reportimage{Lv2-RiskDetect.png}{.21\linewidth}{.60\textheight}
+\caption{Level 2 workflows from left to right, ingestion, retrieval, and risk detection}
+\end{figure}
+
+\modelpage{UML Activity and Swimlane Workflow}{The three lanes show the dashboard, API and catalogue, and scoring responsibilities. When input is invalid, the planner receives feedback. Valid input proceeds to event retrieval, risk scoring, alternative ranking and persistence.}{EvCol_Swimlane_Diagram.pdf}{Launch-date assessment swimlane}
+
+
+\section{Entity-Relationship (ER) Model}
+A submitted event can generate multiple collision reports. External events contribute to collision assessments, and one event may appear in several reports.
+\begin{figure}[H]
+\centering
+\reportimage{ER-DiagramEvCol.png}{\linewidth}{.74\textheight}
+\caption{Conceptual entities and relationships}
+\end{figure}
+
+The relational diagram identifies the local tables, column types, and keys. The report references its submission through \texttt{submitted\_event\_id} and records conflicting events and recommendations in JSON fields.
+\begin{figure}[H]
+\centering
+\reportimage{ER-Diagram2EvCol.png}{\linewidth}{.74\textheight}
+\caption{Relational schema for the local EvCol database}
+\end{figure}
+
+
+\modelpage{UML Class Diagram}{The expanded model associates a user with sessions and launch submissions. Assessment connects a submission with a scoring configuration, contributions and alternative dates. The model includes source configuration and finalized events.}{EvCol_Class_Diagram.pdf}{EvCol conceptual class model}
+\modelpage{UML Sequence Diagram}{The interaction model follows submission, catalogue retrieval, scoring and finalization in the expanded architecture. Its API and storage participants describe the proposal-level design.}{EvCol_Sequence_Diagram.pdf}{Assessment and finalization sequence}
+\clearpage
+\modelpage[.30\textheight]{UML Collaboration Diagram}{The communication model assigns numbered messages to the dashboard, controller, stores and analysis services. The messages show how scoring and alternative-date requests contribute to the final assessment.}{EvCol_Collaboration_Diagram.pdf}{EvCol communication model}
+\modelpage[.32\textheight]{UML Deployment Diagram}{The local deployment maps browser code to a static server, the analysis API to FastAPI and Uvicorn, and persistence to an embedded SQLite database. The holiday service is an external dependency.}{EvCol_Deployment_Diagram_Corrected.pdf}{Local development and demo deployment}
+
+
+\section{Project Master Schedule and 16-Week Gantt Chart}
+This proposed 16-week schedule maps EvCol work packages to the sample report's planning format. Active periods show planned work rather than recorded dates or completion status.
+\begin{table}[H]
+\centering\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{p{.34\linewidth}*{16}{c}}
+\toprule
+Work package & 1&2&3&4&5&6&7&8&9&10&11&12&13&14&15&16\\
+\midrule
+
+
+Scope and requirements & \cellcolor{teal!45} & \cellcolor{teal!45} &  &  &  &  &  &  &  &  &  &  &  &  &  & \\
+
+Data model and UML views &  & \cellcolor{teal!45} & \cellcolor{teal!45} & \cellcolor{teal!45} & \cellcolor{teal!45} &  &  &  &  &  &  &  &  &  &  & \\
+
+Catalogue and seed ingestion &  &  & \cellcolor{teal!45} & \cellcolor{teal!45} & \cellcolor{teal!45} & \cellcolor{teal!45} &  &  &  &  &  &  &  &  &  & \\
+
+Validation and analysis API &  &  &  &  & \cellcolor{teal!45} & \cellcolor{teal!45} & \cellcolor{teal!45} & \cellcolor{teal!45} &  &  &  &  &  &  &  & \\
+
+Scoring and candidate ranking &  &  &  &  &  & \cellcolor{teal!45} & \cellcolor{teal!45} & \cellcolor{teal!45} & \cellcolor{teal!45} &  &  &  &  &  &  & \\
+
+Dashboard and report retrieval &  &  &  &  &  &  &  & \cellcolor{teal!45} & \cellcolor{teal!45} & \cellcolor{teal!45} & \cellcolor{teal!45} &  &  &  &  & \\
+
+Integration and error handling &  &  &  &  &  &  &  &  &  & \cellcolor{teal!45} & \cellcolor{teal!45} & \cellcolor{teal!45} & \cellcolor{teal!45} &  &  & \\
+
+Verification and pilot preparation &  &  &  &  &  &  &  &  &  &  &  & \cellcolor{teal!45} & \cellcolor{teal!45} & \cellcolor{teal!45} & \cellcolor{teal!45} & \\
+
+Report and demonstration &  &  &  &  &  &  &  &  &  &  &  &  &  & \cellcolor{teal!45} & \cellcolor{teal!45} & \cellcolor{teal!45}\\
+
+
+\bottomrule
+\end{tabular}
+\caption{Proposed EvCol work plan by academic project week}
+\end{table}
+\subsection{Milestone Exit Criteria}
+\begin{enumerate}
+ \item Requirements identify the launch inputs, assessment outputs and catalogue boundary.
+ \item The first usable assessment accepts a valid date and returns a risk summary from a seeded dataset.
+ \item Recommendations and saved reports are available through the documented demo workflow.
+ \item The integration milestone covers validation errors and loss of the external holiday feed with seed data available.
+ \item Final review compares the report, diagrams and demonstration against the same version of the system.
+\end{enumerate}
+\section{Formal Verification and Validation Test Suite}
+
+
+The cases below specify inputs and expected outcomes for the documented demo. Execution status for each case is unverified in the supplied materials.\par
+
+{\small\renewcommand{\arraystretch}{1.24}
+
+\rowcolors{2}{evlight}{white}
+
+\noindent\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash\hsize=0.2863\hsize}X>{\raggedright\arraybackslash\hsize=1.1153\hsize}X>{\raggedright\arraybackslash\hsize=1.5984\hsize}X}
+\toprule
+\textbf{ID} & \textbf{Scenario} & \textbf{Expected outcome} \\
+\midrule
+T01 & Submit valid launch details. & The analysis returns a score, risk label, event breakdown and candidate-date list. \\
+T02 & Omit the proposed date or send a malformed date. & Validation identifies the invalid field. The request produces no assessment. \\
+T03 & Use catalogue fixtures 14 and 15 days from the proposed date. & Day 14 enters the search range. Day 15 falls outside it. Repeat on both sides of the date. \\
+T04 & Add enough relevant fixture events to exceed the score cap. & The reported score is at most 100. Contributing events are ranked. \\
+T05 & Change one event attribute at a time. & The comparison isolates the effect of proximity, industry, audience or magnitude. \\
+T06 & Assess a date near a weekend. & Suggestions contain at most three weekdays within \(\pm\)30 days and are ordered by score. \\
+T07 & Save a report and retrieve its identifier. & The retrieved report matches the original assessment and submission. \\
+T08 & Simulate a Nager.Date outage with seeded data available. & Ingestion logs the failure and the demo can assess dates using seeded records. \\
+T09 & Assess dates with an empty nearby catalogue. & The dashboard displays the coverage context and handles an empty contribution list. \\
+\bottomrule
+\end{tabularx}}\par
+
+Unit tests can isolate the scoring and date-boundary rules. API integration tests can exercise persistence and external-feed failure using fixed data. A dashboard walkthrough can confirm that the planner can interpret the results and locate alternatives.\par
+
+
+\subsection{Additional Verification Cases}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+ID & Scenario & Expected outcome \\
+\midrule
+T10 & Retrieve an unknown report identifier. & The API returns a clear missing-report response and no unrelated record. \\
+T11 & Give a candidate date the same score as the original. & Evaluation records a tie and excludes it from strict improvements. \\
+T12 & Open the demo with the holiday feed unavailable. & The browser can still request analysis using available seed records. \\
+T13 & Compare original and candidate date displays. & Displayed dates and scores match the assessment response. \\
+T14 & Refresh after saving an assessment. & Report retrieval returns the saved result for the same identifier. \\
+T15 & Repeat a fixed assessment with the same catalogue snapshot. & Scores and risk labels are reproducible from the same fixtures and configuration. \\
+\bottomrule
+\end{tabularx}
+\caption{Additional regression and integration checks}
+\end{table}
+
+
+
+%===========================================================================
+% CHAPTER 5: IMPLEMENTATION, INTEGRATION, AND EVALUATION RESULTS
+%===========================================================================
+\chapter{Implementation, Integration, and Evaluation Results}
+
+
+\section{Runtime layout}
+
+The deployment model describes a local demonstration in which the browser and application host may share localhost. A Python static server on port 8765 serves \texttt{index.html}, \texttt{app.js} and \texttt{styles.css}. Browser JavaScript makes HTTP/JSON requests to Uvicorn and FastAPI on port 8000.\par
+
+{\small\renewcommand{\arraystretch}{1.24}
+
+\rowcolors{2}{evlight}{white}
+
+\noindent\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash\hsize=0.7157\hsize}X>{\raggedright\arraybackslash\hsize=1.2843\hsize}X}
+\toprule
+\textbf{Interface or file} & \textbf{Documented responsibility} \\
+\midrule
+POST /api/analyze & Submit launch details and obtain the risk assessment and candidate dates. \\
+GET /api/events & Retrieve entries from the external event catalogue. \\
+GET /api/reports/\{id\} & Retrieve a saved collision report by identifier. \\
+main.py and scoring.py & Define API and startup behaviour and execute the heuristic risk assessment. \\
+ingestion.py and seed.py & Fetch public holiday data and supply the 45 seeded events described in the deployment model. \\
+models.py and database.py & Define SQLAlchemy models and manage the database engine and sessions for evcol.db. \\
+\bottomrule
+\end{tabularx}}\par
+
+\section{External dependency and fallback}
+
+The ingestion module uses the Nager.Date public holiday endpoint for a given year and country. The documented fallback logs an external feed failure and continues with the seeded catalogue. Availability and event coverage are separate concerns because a successful assessment may still reflect a partial catalogue.\par
+
+\section{Integration boundaries}
+
+The swimlane and deployment models in Chapter 4 describe the demo workflow. The class, sequence and collaboration models document the expanded system design, including persistence in PostgreSQL and Elasticsearch and date finalization. The proposal schedules Google/Outlook OAuth and administrator features as later deliverables.\par
+
+
+\section{Running the Documented Local Demo}
+The deployment model describes two processes. In the backend directory, the documented command starts the API on port 8000. In the directory containing the front-end files, the static server provides the browser interface on port 8765.
+\begin{verbatim}
+uvicorn main:app --port 8000
+python -m http.server 8765
+\end{verbatim}
+An integration check follows the same path as a planner: open the browser UI, submit valid details, inspect the response and retrieve the saved report. The source documentation identifies a local database file, so the database state used for the demo should be recorded when comparing runs.
+\section{Quantitative Performance Benchmarks}
+
+
+These values are proposal targets for validation of the larger system. They should be evaluated against a fixed dataset and recorded with the tested version, environment and sample size.\par
+
+{\small\renewcommand{\arraystretch}{1.24}
+
+\rowcolors{2}{evlight}{white}
+
+\noindent\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash\hsize=0.8111\hsize}X>{\raggedright\arraybackslash\hsize=0.7932\hsize}X>{\raggedright\arraybackslash\hsize=1.3956\hsize}X}
+\toprule
+\textbf{Metric} & \textbf{Target} & \textbf{Measurement} \\
+\midrule
+Collision Score Latency (CSL) & Median \(\leq\) 500 ms & Time the backend assessment route from request receipt to risk and recommendations returned, using the proposed indexed dataset. \\
+Scoring agreement & At least 80\% & Compare Low/Medium/High labels against manual assessments for a labeled historical set. \\
+Ingestion freshness & Within 24 hours of the ingestion cycle & Record when a newly published event first appears in the index and retain the ingestion timestamps. \\
+Recommendation quality & At least 90\% lower than the original score & Count recommended dates below the original score and divide by the number of suggested dates. \\
+Dashboard responsiveness & Within one second of API response & Measure from response receipt until score details and recommendations render. \\
+\bottomrule
+\end{tabularx}}\par
+
+\section{Pilot validation design}
+
+Use historical launch dates with independently researched surrounding events. Have reviewers assign risk levels from the available context, then compare those labels with EvCol's output. Record disagreements by factor, such as audience similarity or event magnitude, to guide calibration.\par
+
+For a small usability trial, ask students role-playing marketers or product managers to submit a launch, explain the largest contributor and choose a date. Record completion, points of confusion and whether scores changed the decision.\par
+
+\section{Evidence status}
+
+The project artifacts document the intended behaviour and local setup. The materials provide no execution logs, measured latency distribution, labeled evaluation results or usability outcomes.\par
+
+
+\section{Demonstration Scenarios}
+\subsection{Crowded Launch Week}
+Choose an industry and candidate launch date near known fixture events. Inspect the ranked contribution list and compare the original date against suggested weekdays. A good demonstration shows how the planner would decide whether a different date materially reduces overlap, alongside campaign constraints that remain outside the scoring model.
+
+\subsection{Invalid Launch Submission}
+Leave out the proposed date and attempt to submit. The expected outcome is field-level feedback or a clear validation message. Correct the date and repeat the submission. This checks that a planner can recover from ordinary input errors through the same form.
+
+\subsection{Public Holiday Feed Unavailable}
+Use a demo environment with the external feed unavailable and the documented seeded catalogue present. Confirm feed failure is recorded and a valid launch assessment can still use seed data. Record the coverage available during the run so the outcome can be interpreted correctly.
+
+\subsection{Saved Report Retrieval}
+After an assessment succeeds, use the generated identifier to retrieve the saved report. Compare the retrieved score, risk label and alternatives with those shown immediately after submission. This scenario exercises report persistence across separate API requests.
+
+
+
+%===========================================================================
+% CHAPTER 6: CONCLUSION, LIMITATIONS, AND FUTURE WORK
+%===========================================================================
+\chapter{Conclusion, Limitations, and Future Work}
+
+
+
+\section{Summary of Deliverables}
+The project documentation describes the local launch assessment workflow, external-event catalogue, score explanation and candidate dates. The design package includes structural, behavioural, data-flow and deployment views. The verification package records scenarios and expected outcomes, with measured benchmark results awaiting execution evidence.
+
+
+\section{Limitations}
+
+\textbf{Catalogue coverage.} Public holidays and seeded records cover a limited set of potential conflicts. A low score can reflect sparse data, particularly when relevant competitor launches or sector events are absent.\par
+
+\textbf{Heuristic calibration.} A weighted score depends on the quality of industry, audience and magnitude attributes. Agreement with planners needs to be measured using labeled examples.\par
+
+\textbf{Local scope.} The deployment model covers a local demo. The planned indexed catalogue, account administration and calendar synchronization require separate implementation and validation evidence.\par
+
+\section{Future work}
+
+Extend the catalogue with structured event sources and normalization rules. Validate score weights on historical cases and track coverage when feeds are partial. Evaluate PostgreSQL and Elasticsearch against larger datasets. Add calendar finalization, OAuth synchronization and source administration as described in the proposal.\par
+
+\section{Conclusion}
+
+EvCol turns a proposed launch date into an explainable scheduling assessment. Its documented demo combines catalogue lookup, heuristic collision scoring, weekday comparison and saved reports. The expanded design provides a path toward broader event coverage and calendar integration. The test plan defines the checks needed to establish whether the system meets its scheduling and performance goals.\par
+
+
+\begin{thebibliography}{99}
+\bibitem{evcolproposal} J. Singh, V. Mehta, and P. Singh, \textit{Event Collision Detector: Predictive Launch-Window Intelligence}, UCS503P project proposal, Thapar Institute of Engineering and Technology.
+\bibitem{evcoldemo} EvCol project team, \textit{EvCol UML Deployment Diagram: Local Development and Demo} and \textit{EvCol UML Activity and Swimlane Diagram}, project design artifacts.
+\bibitem{evcolconcept} EvCol project team, \textit{EvCol UML Class, Sequence and Collaboration Diagrams}, project design artifacts.
+\end{thebibliography}
+\end{document}
